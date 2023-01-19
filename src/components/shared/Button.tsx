@@ -11,6 +11,9 @@ export default function Button(props: any) {
   const styles = StyleSheet.create({  
     touchableOpacity: {
       borderRadius: 3,
+      borderColor: props?.style?.borderColor,
+      borderStyle: 'solid',
+      borderWidth: props?.style?.borderColor ? 1 : 0,
       backgroundColor: props?.style?.backgroundColor || Colors.actionBackground,
       height: 62,
       marginVertical: 10
