@@ -83,15 +83,15 @@ export default class ScriptVersionModal extends React.PureComponent<Props, State
           >
             <View style={styles.infoContainer}>
               <View style={styles.infoHeading}>
-                <Text style={styles.infoScriptVersionName}>{scriptVersionInfo?.longName} ({scriptVersionInfo?.shortName})</Text>
+                <Text style={styles.infoName}>{scriptVersionInfo?.longName} ({scriptVersionInfo?.shortName})</Text>
                 <Text style={styles.infoScriptCode}>{scriptVersionInfo?.scriptCode}</Text>
               </View>
               <View style={infoExpanded ? styles.infoBodyExpanded : styles.infoBodyCollapsed}>
-                <Text style={styles.infoScriptDescription}>{scriptVersionInfo?.description}</Text>
+                <Text style={styles.infoDescription}>{scriptVersionInfo?.description}</Text>
                 <LinearGradient
                   style={infoExpanded ?
-                    {...styles.infoScriptDescriptionObscure, ...styles.infoScriptDescriptionReveal } :
-                    styles.infoScriptDescriptionObscure }
+                    {...styles.infoDescriptionObscure, ...styles.infoDescriptionReveal } :
+                    styles.infoDescriptionObscure }
                   colors={[Colors.transparent, 'rgba(0,0,0,1)']}
                   start={{ x: 0.5, y: 0 }}
                   end={{ x: 0.5, y: 1.0 }}
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: 28
   },
-  infoScriptVersionName: {
+  infoName: {
     ...Typography.textHighlight.x5,
     ...Typography.capitalization.uppercase
   },
@@ -148,18 +148,18 @@ const styles = StyleSheet.create({
     ...Typography.textHighlight.x5,
     color: Colors.modalTitle
   },
-  infoScriptDescription: {
+  infoDescription: {
     ...Typography.textHighlight.x9,
     color: Colors.modalTitle    
   },
-  infoScriptDescriptionObscure: {
+  infoDescriptionObscure: {
     height: 25,
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0
   },
-  infoScriptDescriptionReveal: {
+  infoDescriptionReveal: {
     height: 0
   },
   infoContainer: {
