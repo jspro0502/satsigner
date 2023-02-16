@@ -1,9 +1,10 @@
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
+
+import { AppText } from '../shared/AppText';
 
 import { Colors, Typography } from '../../styles';
 
@@ -11,9 +12,12 @@ export default function Button(props: any) {
   const styles = StyleSheet.create({  
     touchableOpacity: {
       borderRadius: 3,
-      backgroundColor: Colors.action,
-      height: 62,
-      marginVertical: 10
+      borderColor: props?.style?.borderColor,
+      borderStyle: 'solid',
+      borderWidth: props?.style?.borderColor ? 1 : 0,
+      backgroundColor: props?.style?.backgroundColor || Colors.actionBackground,
+      height: 60,
+      marginVertical: 9
     },  
     button: {
       flex: 1,
@@ -22,7 +26,8 @@ export default function Button(props: any) {
     },
     buttonText: {
       ...Typography.textHighlight.x5,
-      ...Typography.capitalization.uppercase
+      ...Typography.capitalization.uppercase,
+      color: props?.style?.color || Colors.actionText
     }
   });
   
@@ -31,11 +36,12 @@ export default function Button(props: any) {
       activeOpacity={0.5}
       style={styles.touchableOpacity}
       onPress={props.onPress}
+      disabled={props.disabled}
     >
       <View style={styles.button}>
-        <Text style={styles.buttonText}>
+        <AppText style={styles.buttonText}>
           {props.title}
-        </Text>
+        </AppText>
       </View>
     </TouchableOpacity>
   );
