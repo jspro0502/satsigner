@@ -179,11 +179,6 @@ export default class ImportSeedScreen extends PureComponent<Props, State> {
   setLoading(loading: boolean) {
     this.setState({loading});
   }
-
-  // TEMP hardcode
-  satsToUsd(sats: number) {
-    return sats / 100_000_000 * 40_000;
-  }
     
   render() {
     const { checksumValid, showWordSelector, currentWordText } = this.state;
