@@ -182,11 +182,12 @@ export default function IOPreview() {
         outputs.length + 2
       )
 
+      const blockDepth = txlevel * 2 + 1
       const blockNode = [
         {
-          id: String(inputs.size + 1),
+          id: `block-${blockDepth}-0`,
           type: 'block',
-          depth: txlevel * 2 + 1,
+          depth: blockDepth,
           textInfo: ['', '', `${size} B`, `${Math.ceil(vsize)} vB`]
         }
       ]
@@ -197,7 +198,7 @@ export default function IOPreview() {
         {
           id: String(inputs.size + 2),
           type: 'text',
-          depth: txlevel * 2 + 2,
+          depth: blockDepth + 1,
           textInfo: [
             'Unspent',
             `${utxosSelectedValue - MINING_FEE_VALUE}`,
@@ -219,65 +220,92 @@ export default function IOPreview() {
     }
   }, [inputs.size, outputs.length, utxosSelectedValue])
 
+  const outputsArray = Array.from(transactions.values()).flatMap(
+    (tx) => tx.vout ?? []
+  )
   // Get all output values at once using flatMap
-  const outputValues = Array.from(transactions.values()).flatMap(
-    (tx) => tx.vout?.map((output) => output.value) ?? []
+  const outputAddresses = Array.from(transactions.values()).flatMap(
+    (tx) => tx.vout?.map((output) => output.scriptpubkey_address) ?? []
   )
 
   const confirmedSankeyNodes = useMemo(() => {
+    // const totalLengthVins = Array.from(transactions.values()).reduce(
+    //   (sum, tx) => sum + (tx.vin?.length ?? 0),
+    //   0
+    // )
+    // const totalLengthVouts = Array.from(transactions.values()).reduce(
+    //   (sum, tx) => sum + (tx.vout?.length ?? 0),
+    //   0
+    // )
     if (transactions.size > 0 && inputs.size > 0) {
+      console.log('__start')
       return Array.from(transactions.entries()).flatMap(([, tx], index) => {
         if (!tx.vin || !tx.vout) return []
-
+        const inputDepth = index < 2 ? 0 : Math.floor(index / 2) * 2
+        // const inputIndexInDepth = index % inputs.size
         // Filter input nodes to exclude those with matching values
-        const inputNodes = tx.vin
-          .filter((input) => !outputValues.includes(input.prevout.value))
-          .map((input, idx) => ({
-            id: `vin-${index}-${idx}`,
+        const allInputNodes = tx.vin.map((input, idx) => {
+          return {
+            address: input.prevout.scriptpubkey_address,
+            id: `vin-${inputDepth}-${idx + index}`,
             type: 'text',
-            depth: 0 + index,
+            depth: inputDepth,
             textInfo: [
               `${input.prevout.value}`,
               `${formatAddress(input.prevout.scriptpubkey_address, 6)}`,
               ''
             ],
             value: input.prevout.value
-          }))
-        console.log('inputNodes', { inputNodes, vout: tx.vout, vin: tx.vin })
-        console.log('outputValues', { outputValues })
-        console.log('end________', index)
+          }
+        })
+        // console.log('allInputNodes', allInputNodes)
+
+        // only keep input nodes that do not have outgoing and incoming links
+        const trimmedInputNodes = allInputNodes.filter(
+          (input) => !outputAddresses.includes(input.address)
+        )
 
         const vsize = Math.ceil(tx.weight * 0.25)
 
+        const blockDepth = inputDepth + 1
+        // const blockIndexInDepth = index < 3 ? index : Math.floor(index / 3)
         const blockNode = [
           {
-            id: `block-${index}`,
+            id: `block-${blockDepth}-${index}`,
             type: 'block',
-            depth: 1 + index + index,
-            textInfo: ['', '', `${tx.size} B`, `${vsize} vB`]
+            depth: blockDepth,
+            textInfo: ['', '', `${tx.size} B`, `${vsize} vB`] //TODO: check the size value
           }
         ]
 
-        const outputNodes = tx.vout.map((output, idx) => ({
-          id: `vout-${index}-${idx}`,
-          type: 'text',
-          depth: 2 + index + index,
-          textInfo: [
-            `${output.value}`,
-            `${formatAddress(output.scriptpubkey_address, 6)}`,
-            ''
-          ],
-          value: output.value
-        }))
+        // console.log('blockNode', blockNode)
+        // const outputIndexInDepth = index % totalLengthVouts
+        const outputNodes = tx.vout.map((output, idx) => {
+          const outputDepth = inputDepth + 2
 
-        return [...inputNodes, ...blockNode, ...outputNodes]
+          return {
+            id: `vout-${outputDepth}-${idx + index}`,
+            type: 'text',
+            depth: outputDepth,
+            textInfo: [
+              `${output.value}`,
+              `${formatAddress(output.scriptpubkey_address, 6)}`,
+              ''
+            ],
+            value: output.value
+          }
+        })
+        // console.log('outputNodes', outputNodes)
+
+        return [...trimmedInputNodes, ...blockNode, ...outputNodes]
       })
     }
     return []
-  }, [inputs.size, outputValues, transactions])
+  }, [inputs.size, outputAddresses, transactions])
 
   const confirmedSankeyLinks = useMemo(() => {
-    if (transactions.size === 0) return []
+    // if (transactions.size === 0) return []
+    if (true) return []
 
     const txLinks = Array.from(transactions.entries()).flatMap(
       ([, tx], index) => {
@@ -286,7 +314,10 @@ export default function IOPreview() {
         // Get all output values at once using flatMap
 
         const inputToBlockLinks = tx.vin
-          .filter((input) => !outputValues.includes(input.prevout.value))
+          .filter(
+            (input) =>
+              !outputAddresses.includes(input.prevout.scriptpubkey_address)
+          )
           .map((input, idx) => ({
             source: `vin-${index}-${idx}`,
             target: `block-${index}`,
@@ -387,7 +418,7 @@ export default function IOPreview() {
     transactions,
     inputs.size,
     utxosSelectedValue,
-    outputValues,
+    outputAddresses,
     pendingInputNodes
   ])
   console.log('TX', Array.from(transactions.values()))
