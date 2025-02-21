@@ -154,22 +154,26 @@ export default function AccountOptions() {
                 onPress={() => setPolicyTypeModalVisible(true)}
               />
             </SSFormLayout.Item>
-            <SSFormLayout.Item>
-              <SSFormLayout.Label label={t('account.script')} />
-              <SSButton
-                label={getScriptVersionButtonLabel()}
-                withSelect
-                onPress={() => setScriptVersionModalVisible(true)}
-              />
-            </SSFormLayout.Item>
-            <SSFormLayout.Item>
-              <SSFormLayout.Label label={t('account.mnemonic.title')} />
-              <SSButton
-                label={getSeedWordCountButtonLabel()}
-                withSelect
-                onPress={() => setSeedWordCountModalVisibile(true)}
-              />
-            </SSFormLayout.Item>
+            {localPolicyType === 'single' && (
+              <>
+                <SSFormLayout.Item>
+                  <SSFormLayout.Label label={t('account.script')} />
+                  <SSButton
+                    label={getScriptVersionButtonLabel()}
+                    withSelect
+                    onPress={() => setScriptVersionModalVisible(true)}
+                  />
+                </SSFormLayout.Item>
+                <SSFormLayout.Item>
+                  <SSFormLayout.Label label={t('account.mnemonic.title')} />
+                  <SSButton
+                    label={getSeedWordCountButtonLabel()}
+                    withSelect
+                    onPress={() => setSeedWordCountModalVisibile(true)}
+                  />
+                </SSFormLayout.Item>
+              </>
+            )}
           </SSFormLayout>
           {localPolicyType === 'multi' && (
             <SSMultisigCountSelector
