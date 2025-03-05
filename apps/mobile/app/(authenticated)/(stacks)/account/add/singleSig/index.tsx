@@ -15,7 +15,7 @@ import SSVStack from '@/layouts/SSVStack'
 import { t } from '@/locales'
 import { useAccountBuilderStore } from '@/store/accountBuilder'
 import { useBlockchainStore } from '@/store/blockchain'
-import { type Account } from '@/types/models/Account'
+import { type Key } from '@/types/models/Account'
 import { setStateWithLayoutAnimation } from '@/utils/animation'
 
 export default function SingleSig() {
@@ -38,9 +38,9 @@ export default function SingleSig() {
   const network = useBlockchainStore((state) => state.network)
 
   const [localScriptVersion, setLocalScriptVersion] =
-    useState<NonNullable<Account['scriptVersion']>>('P2WPKH')
+    useState<NonNullable<Key['scriptVersion']>>('P2WPKH')
   const [localMnemonicWordCount, setLocalMnemonicWordCount] =
-    useState<NonNullable<Account['mnemonicWordCount']>>(24)
+    useState<NonNullable<Key['mnemonicWordCount']>>(24)
 
   const [scriptVersionModalVisible, setScriptVersionModalVisible] =
     useState(false)
@@ -49,11 +49,11 @@ export default function SingleSig() {
 
   const [loading, setLoading] = useState(false)
 
-  async function handleOnPress(type: 'generate' | 'import') {
+  async function handleOnPress(type: 'generateMnemonic' | 'importMnemonic') {
     setScriptVersion(localScriptVersion)
     setMnemonicWordCount(localMnemonicWordCount)
 
-    if (type === 'generate') {
+    if (type === 'generateMnemonic') {
       setLoading(true)
 
       const mnemonic = await generateMnemonic(localMnemonicWordCount)
@@ -67,9 +67,9 @@ export default function SingleSig() {
       setFingerprint(fingerprint)
 
       setLoading(false)
-      router.navigate('/account/add/generate/mnemonic')
-    } else if (type === 'import')
-      router.navigate('/account/add/import/mnemonic')
+      router.navigate('/account/add/generate/mnemonic/0')
+    } else if (type === 'importMnemonic')
+      router.navigate('/account/add/import/mnemonic/0')
   }
 
   function handleOnSelectMnemonicWordCount() {
@@ -116,13 +116,13 @@ export default function SingleSig() {
         <SSVStack>
           <SSButton
             label={t('account.import.title2')}
-            onPress={() => handleOnPress('import')}
+            onPress={() => handleOnPress('importMnemonic')}
           />
           <SSButton
             label={t('account.generate.title')}
             variant="secondary"
             loading={loading}
-            onPress={() => handleOnPress('generate')}
+            onPress={() => handleOnPress('generateMnemonic')}
           />
           <SSButton
             label={t('common.cancel')}
